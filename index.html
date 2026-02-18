@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo</title>
+
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            font-family: Arial;
+        }
+
+       
+        .in {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        input {
+            height: 40px;
+            width: 260px;
+            padding-left: 8px;
+        }
+
+        button {
+            height: 45px;
+            width: 100px;
+            background-color: blue;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: gray;
+        }
+
+       
+        .box {
+            border: solid 3px black;
+            display: flex;
+            gap: 15px;
+            justify-content: space-around;
+            padding: 10px;
+        }
+
+      
+        .column {
+            width: 30%;
+            background: #eef1f5;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        #pendingBox h1 {
+            color: orange;
+        }
+
+        #progressBox h1 {
+            color: blue;
+        }
+
+        #completeBox h1 {
+            color: green;
+        }
+
+       
+        .task {
+            width: 100%;
+            background: white;
+            border-radius: 10px;
+            padding: 12px;
+            margin: 8px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            transition: 0.3s;
+        }
+
+        .task:hover {
+            transform: scale(1.02);
+        }
+
+        .task .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .task h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .task p {
+            margin: 0;
+            font-size: 14px;
+            color: #555;
+        }
+
+        select {
+            padding: 5px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="in">
+        <h2>ToDo List</h2>
+        <div>
+            <input id="taskInput" type="text" placeholder="Enter Title">
+            <input id="des" type="text" placeholder="Enter Description">
+            <button onclick="addTask()">Submit</button>
+        </div>
+    </div>
+
+    <div class="box">
+
+        <div class="column" id="pendingBox">
+            <h1>Pending Task</h1>
+            <div id="pendingList"></div>
+        </div>
+
+        <div class="column" id="progressBox">
+            <h1>Progress Task</h1>
+            <div id="progressList"></div>
+        </div>
+
+        <div class="column" id="completeBox">
+            <h1>Complete Task</h1>
+            <div id="completeList"></div>
+        </div>
+
+    </div>
+
+    <script>
+        let tasks = []
+
+        function addTask() {
+            let name = document.getElementById("taskInput").value
+            let des = document.getElementById("des").value
+
+            if (name === "" || des === "") return
+
+            let task = {
+                id: Date.now(),
+                name: name,
+                des: des,
+                status: "pending"
+            }
+
+            tasks.push(task)
+
+            document.getElementById("taskInput").value = ""
+            document.getElementById("des").value = ""
+
+            render()
+        }
+
+        function changeStatus(id, value) {
+            for (let i = 0; i < tasks.length; i++) {
+                if (tasks[i].id == id) {
+                    tasks[i].status = value
+                }
+            }
+            render()
+        }
+
+        function render() {
+
+            localStorage.setItem("task", JSON.stringify(tasks))
+
+            document.getElementById("pendingList").innerHTML = ""
+            document.getElementById("progressList").innerHTML = ""
+            document.getElementById("completeList").innerHTML = ""
+
+            for (let i = 0; i < tasks.length; i++) {
+
+                let t = tasks[i]
+
+                let div = document.createElement("div")
+                div.className = "task"
+
+            
+                let top = document.createElement("div")
+                top.className = "top"
+
+                let title = document.createElement("h2")
+                title.innerText = t.name
+
+                let number = document.createElement("span")
+                number.innerText = "#" + (i + 1)
+
+                top.appendChild(title)
+                top.appendChild(number)
+
+               
+                let desc = document.createElement("p")
+                desc.innerText = t.des
+
+               
+                let select = document.createElement("select")
+
+                let o1 = document.createElement("option")
+                o1.value = "pending"
+                o1.innerText = "Pending"
+
+                let o2 = document.createElement("option")
+                o2.value = "progress"
+                o2.innerText = "Progress"
+
+                let o3 = document.createElement("option")
+                o3.value = "complete"
+                o3.innerText = "Complete"
+
+                select.appendChild(o1)
+                select.appendChild(o2)
+                select.appendChild(o3)
+
+                select.value = t.status
+
+                if (t.status === "complete") {
+                    select.disabled = true
+                }
+
+                select.onchange = function () {
+                    changeStatus(t.id, this.value)
+                }
+
+               
+                div.appendChild(top)
+                div.appendChild(desc)
+                div.appendChild(select)
+
+                if (t.status === "pending") {
+                    document.getElementById("pendingList").appendChild(div)
+                }
+
+                if (t.status === "progress") {
+                    document.getElementById("progressList").appendChild(div)
+                }
+
+                if (t.status === "complete") {
+                    document.getElementById("completeList").appendChild(div)
+                }
+
+            }
+        }
+
+        render()
+    </script>
+
+</body>
+
+</html>
